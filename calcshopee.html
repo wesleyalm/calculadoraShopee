@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080b10">
   <link rel="manifest" href="manifest.json">
-  <title>MWfix | Calculadora 3D & Shopee · V5</title>
+  <title>MWfix | Calculadora 3D & Shopee · V6</title>
   <style>
     :root{color-scheme:dark;--bg:#080b10;--card:#111824;--inner:#0c121b;--stroke:#273447;--text:#eaf2ff;--muted:#91a2b8;--cyan:#40d9ee;--orange:#ff714d;--green:#64edb0;--radius:16px}
     *{box-sizing:border-box}
@@ -63,16 +63,22 @@
 </head>
 <body>
 <div class="wrap">
-  <header><div class="eyebrow">MWfix · 3D printing tools</div><h1>Calculadora 3D & Shopee</h1><p>Custos de produção, precificação e operações em um só lugar · V5</p></header>
+  <header><div class="eyebrow">MWfix · 3D printing tools</div><h1>Calculadora 3D & Shopee</h1><p>Custos de produção, precificação e operações em um só lugar · V6</p></header>
   <main class="layout">
     <section class="card" aria-label="Custos de produção">
       <div class="heading"><span class="dot"></span> Dados da impressão</div>
-      <div class="field"><label for="pesoFilamento">Peso impresso (gramas)</label><input type="number" id="pesoFilamento" min="0" step="0.1" value="50"></div>
+      <div class="field"><label for="impressora">Impressora</label><select id="impressora"><option value="bambu" selected>Bambu Lab</option><option value="creator">Creator</option></select><p class="note" id="resumoImpressora" aria-live="polite"></p></div>
+      <div class="field"><label for="pesoFilamento">Peso total de filamento (gramas)</label><input type="number" id="pesoFilamento" min="0" step="0.1" value="50"></div>
       <div class="field"><label for="tempoProducao">Tempo de impressão (ex.: 4:30 ou 4h30m)</label><input type="text" id="tempoProducao" value="4:30" autocomplete="off"></div>
-      <div class="price-panel" aria-live="polite"><div class="small">Custo total de produção</div><div class="big" id="custoTotal">R$ 0,00</div><div class="small">Inclui material, tempo, embalagem, perdas e extras.</div></div>
+      <div class="price-panel" aria-live="polite"><div class="small">Custo total de produção</div><div class="big" id="custoTotal">R$ 0,00</div><div class="small">Inclui material, tempo, embalagem, perdas e extras. Use o peso total do fatiador, incluindo suportes e purga.</div></div>
       <div style="margin-top:18px"><button class="fold" type="button" aria-expanded="false" aria-controls="advancedSettings" onclick="alternar('advancedSettings',this)">⚙️ Configurações de custos <span class="chev">▼</span></button></div>
       <div class="fold-body" id="advancedSettings">
         <div class="field"><label for="cfgFilamento">Filamento (R$ / kg)</label><input type="number" id="cfgFilamento" min="0" step="0.01" value="120"></div>
+        <div class="field" id="dadosEnergiaCreator" hidden>
+          <label for="cfgPotenciaCreator">Potência média Creator (W)</label><input type="number" id="cfgPotenciaCreator" min="0" step="1" value="150">
+          <label for="cfgTarifaCreator" style="margin-top:12px">Tarifa de energia (R$ / kWh)</label><input type="number" id="cfgTarifaCreator" min="0" step="0.01" value="1.00">
+          <p class="note">Estimativa inicial: 150 W durante impressão PLA, com base em <a href="https://www.lesimprimantes3d.fr/test-flashforge-creator-5-review-20261209/" target="_blank" rel="noopener" style="color:var(--cyan)">medições de uso</a> de 50–150 W com uma cabeça e 90–170 W com quatro. Os <a href="https://enterprise.flashforge.com/pages/flashforge-creator-5-4-toolhead-multi-color-3d-printer" target="_blank" rel="noopener" style="color:var(--cyan)">700 W nominais</a> não representam a média. Tarifa inicial de R$ 1,00/kWh é estimativa ajustável.</p>
+        </div>
         <div class="field"><label for="cfgEnergia">Energia (R$ / hora)</label><input type="number" id="cfgEnergia" min="0" step="0.01" value="0.20"></div>
         <div class="field"><label for="cfgDesgaste">Desgaste da máquina (R$ / hora)</label><input type="number" id="cfgDesgaste" min="0" step="0.01" value="0.86"></div>
         <div class="field"><label for="cfgPerda">Perda (%)</label><input type="number" id="cfgPerda" min="0" step="0.1" value="5"></div>
@@ -119,7 +125,8 @@
   <div class="units-layout">
     <section class="card unit-data" aria-label="Cálculo por unidade">
       <div class="heading"><span class="dot"></span> Impressão de várias peças</div>
-      <div class="field"><label for="pesoLote">Peso TOTAL das peças (gramas)</label><input id="pesoLote" type="number" min="0" step="0.1" value="100"></div>
+      <div class="field"><label for="impressoraLote">Impressora</label><select id="impressoraLote"><option value="bambu" selected>Bambu Lab</option><option value="creator">Creator</option></select><p class="note">A seleção também atualiza a calculadora acima.</p></div>
+      <div class="field"><label for="pesoLote">Peso TOTAL de filamento (gramas)</label><input id="pesoLote" type="number" min="0" step="0.1" value="100"></div>
       <div class="field"><label for="tempoLote">Tempo TOTAL da impressão</label><input id="tempoLote" type="text" value="4:30" placeholder="Ex.: 4:30"></div>
       <div class="field"><label for="quantidadeLote">Quantidade de peças impressas</label><input id="quantidadeLote" type="number" min="1" step="1" value="10"></div>
       <div class="field"><label for="quantidadeEmbalagens">Quantidade de embalagens (0 = nenhuma)</label><input id="quantidadeEmbalagens" type="number" min="0" step="1" value="0"></div>
@@ -175,6 +182,40 @@ function alternar(id,botao){
   const el=$(id);const aberto=el.classList.toggle('open');botao.setAttribute('aria-expanded',String(aberto));
 }
 function numero(id){const v=parseFloat($(id).value);return Number.isFinite(v)?Math.max(0,v):0;}
+// Perfis independentes, preservando a configuração original da Bambu Lab.
+const perfisImpressora = {
+  bambu:{nome:'Bambu Lab',energia:0.20,desgaste:0.86},
+  creator:{nome:'Creator 5',desgaste:8000/10000}
+};
+let impressoraAtiva='bambu';
+function energiaPorHora(){
+  return impressoraAtiva==='creator'
+    ? numero('cfgPotenciaCreator')/1000*numero('cfgTarifaCreator')
+    : numero('cfgEnergia');
+}
+function atualizarResumoImpressora(){
+  const creator=impressoraAtiva==='creator';
+  const energia=energiaPorHora();
+  if(creator) $('cfgEnergia').value=energia.toFixed(4);
+  $('resumoImpressora').textContent=perfisImpressora[impressoraAtiva].nome+
+    ' · Máquina '+moeda(numero('cfgDesgaste'))+'/h · Energia '+moeda(energia)+'/h'+
+    (creator?' (estimativa ajustável)':'');
+}
+function selecionarImpressora(id){
+  if(!Object.hasOwn(perfisImpressora,id))return;
+  const anterior=perfisImpressora[impressoraAtiva];
+  anterior.desgaste=numero('cfgDesgaste');
+  if(impressoraAtiva==='bambu')anterior.energia=numero('cfgEnergia');
+  impressoraAtiva=id;
+  $('impressora').value=id;
+  $('impressoraLote').value=id;
+  const creator=id==='creator';
+  $('dadosEnergiaCreator').hidden=!creator;
+  $('cfgEnergia').readOnly=creator;
+  $('cfgEnergia').value=creator?energiaPorHora().toFixed(4):perfisImpressora.bambu.energia.toFixed(2);
+  $('cfgDesgaste').value=perfisImpressora[id].desgaste.toFixed(2);
+  calcular();
+}
 function parseTempoEmHoras(texto){
   const t=String(texto||'').trim().toLowerCase().replace(',','.');if(!t)return 0;
   if(/^\d+(?:\.\d+)?:\d+(?:\.\d+)?$/.test(t)){
@@ -226,9 +267,10 @@ function precoShopeeParaMeta(alvo,custo=custoBase){
   return menor;
 }
 function calcular(){
+  atualizarResumoImpressora();
   const peso=numero('pesoFilamento'),tempo=parseTempoEmHoras($('tempoProducao').value);
   const material=peso*numero('cfgFilamento')/1000;
-  const energia=tempo*numero('cfgEnergia');
+  const energia=tempo*energiaPorHora();
   const desgaste=tempo*numero('cfgDesgaste');
   const parcial=material+energia+desgaste+numero('cfgEmbalagem');
   custoBase=parcial*(1+numero('cfgPerda')/100)*(1+numero('cfgExtras')/100);
@@ -252,7 +294,7 @@ function calcularLote(){
   // Peso e tempo informados já são TOTAIS de todas as peças.
   const peso=numero('pesoLote'),tempo=parseTempoEmHoras($('tempoLote').value);
   const material=peso*numero('cfgFilamento')/1000;
-  const energia=tempo*numero('cfgEnergia');
+  const energia=tempo*energiaPorHora();
   const desgaste=tempo*numero('cfgDesgaste');
   // Perdas e extras sobre a fabricação; embalagem vai somente a custo, sem margem.
   const fabricacao=(material+energia+desgaste)*(1+numero('cfgPerda')/100)*(1+numero('cfgExtras')/100);
@@ -293,8 +335,8 @@ function abrirDetalhes(modo){
   $('shopeeModal').classList.add('visible');
 }
 function fecharModal(){$('shopeeModal').classList.remove('visible');}
-document.addEventListener('input',e=>{if(e.target.matches('#pesoFilamento,#tempoProducao,#cfgFilamento,#cfgEnergia,#cfgDesgaste,#cfgPerda,#cfgEmbalagem,#cfgExtras,#cfgImposto'))calcular();if(e.target.matches('#pesoLote,#tempoLote,#quantidadeLote,#quantidadeEmbalagens'))calcularLote();});
-document.addEventListener('change',e=>{if(e.target.matches('#metaPercentual,#lucroFixo'))calcular();if(e.target.matches('#metaLote,#lucroLoteFixo'))calcularLote();});
+document.addEventListener('input',e=>{if(e.target.matches('#pesoFilamento,#tempoProducao,#cfgFilamento,#cfgEnergia,#cfgDesgaste,#cfgPerda,#cfgEmbalagem,#cfgExtras,#cfgImposto,#cfgPotenciaCreator,#cfgTarifaCreator'))calcular();if(e.target.matches('#pesoLote,#tempoLote,#quantidadeLote,#quantidadeEmbalagens'))calcularLote();});
+document.addEventListener('change',e=>{if(e.target.matches('#impressora,#impressoraLote')){selecionarImpressora(e.target.value);return;}if(e.target.matches('#metaPercentual,#lucroFixo'))calcular();if(e.target.matches('#metaLote,#lucroLoteFixo'))calcularLote();});
 
 // Calculadora lateral: operações comuns, sem eval() nem bibliotecas externas.
 let atual='0',guardado=null,operador=null,novoNumero=false,expressao='';
