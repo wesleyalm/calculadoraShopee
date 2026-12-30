@@ -77,7 +77,8 @@
         <div class="field" id="dadosEnergiaCreator" hidden>
           <label for="cfgPotenciaCreator">Potência média Creator (W)</label><input type="number" id="cfgPotenciaCreator" min="0" step="1" value="150">
           <label for="cfgTarifaCreator" style="margin-top:12px">Tarifa de energia (R$ / kWh)</label><input type="number" id="cfgTarifaCreator" min="0" step="0.01" value="1.00">
-          <p class="note">Estimativa inicial: 150 W durante impressão PLA, com base em <a href="https://www.lesimprimantes3d.fr/test-flashforge-creator-5-review-20261209/" target="_blank" rel="noopener" style="color:var(--cyan)">medições de uso</a> de 50–150 W com uma cabeça e 90–170 W com quatro. Os <a href="https://enterprise.flashforge.com/pages/flashforge-creator-5-4-toolhead-multi-color-3d-printer" target="_blank" rel="noopener" style="color:var(--cyan)">700 W nominais</a> não representam a média. Tarifa inicial de R$ 1,00/kWh é estimativa ajustável.</p>
+          <label for="cfgFolgaEnergiaCreator" style="margin-top:12px">Folga no custo de energia (%)</label><input type="number" id="cfgFolgaEnergiaCreator" min="0" step="1" value="100">
+          <p class="note">Estimativa inicial: 150 W durante impressão PLA, com base em <a href="https://www.lesimprimantes3d.fr/test-flashforge-creator-5-review-20261209/" target="_blank" rel="noopener" style="color:var(--cyan)">medições de uso</a> de 50–150 W com uma cabeça e 90–170 W com quatro. Os <a href="https://enterprise.flashforge.com/pages/flashforge-creator-5-4-toolhead-multi-color-3d-printer" target="_blank" rel="noopener" style="color:var(--cyan)">700 W nominais</a> não representam a média. Tarifa inicial de R$ 1,00/kWh é estimativa ajustável; a folga inicial dobra o custo calculado, seguindo a lógica conservadora da Bambu (R$ 0,11 real → R$ 0,20 orçado).</p>
         </div>
         <div class="field"><label for="cfgEnergia">Energia (R$ / hora)</label><input type="number" id="cfgEnergia" min="0" step="0.01" value="0.20"></div>
         <div class="field"><label for="cfgDesgaste">Desgaste da máquina (R$ / hora)</label><input type="number" id="cfgDesgaste" min="0" step="0.01" value="0.86"></div>
@@ -190,7 +191,7 @@ const perfisImpressora = {
 let impressoraAtiva='bambu';
 function energiaPorHora(){
   return impressoraAtiva==='creator'
-    ? numero('cfgPotenciaCreator')/1000*numero('cfgTarifaCreator')
+    ? numero('cfgPotenciaCreator')/1000*numero('cfgTarifaCreator')*(1+numero('cfgFolgaEnergiaCreator')/100)
     : numero('cfgEnergia');
 }
 function atualizarResumoImpressora(){
@@ -199,7 +200,7 @@ function atualizarResumoImpressora(){
   if(creator) $('cfgEnergia').value=energia.toFixed(4);
   $('resumoImpressora').textContent=perfisImpressora[impressoraAtiva].nome+
     ' · Máquina '+moeda(numero('cfgDesgaste'))+'/h · Energia '+moeda(energia)+'/h'+
-    (creator?' (estimativa ajustável)':'');
+    (creator?' (com folga ajustável)':'');
 }
 function selecionarImpressora(id){
   if(!Object.hasOwn(perfisImpressora,id))return;
@@ -335,7 +336,7 @@ function abrirDetalhes(modo){
   $('shopeeModal').classList.add('visible');
 }
 function fecharModal(){$('shopeeModal').classList.remove('visible');}
-document.addEventListener('input',e=>{if(e.target.matches('#pesoFilamento,#tempoProducao,#cfgFilamento,#cfgEnergia,#cfgDesgaste,#cfgPerda,#cfgEmbalagem,#cfgExtras,#cfgImposto,#cfgPotenciaCreator,#cfgTarifaCreator'))calcular();if(e.target.matches('#pesoLote,#tempoLote,#quantidadeLote,#quantidadeEmbalagens'))calcularLote();});
+document.addEventListener('input',e=>{if(e.target.matches('#pesoFilamento,#tempoProducao,#cfgFilamento,#cfgEnergia,#cfgDesgaste,#cfgPerda,#cfgEmbalagem,#cfgExtras,#cfgImposto,#cfgPotenciaCreator,#cfgTarifaCreator,#cfgFolgaEnergiaCreator'))calcular();if(e.target.matches('#pesoLote,#tempoLote,#quantidadeLote,#quantidadeEmbalagens'))calcularLote();});
 document.addEventListener('change',e=>{if(e.target.matches('#impressora,#impressoraLote')){selecionarImpressora(e.target.value);return;}if(e.target.matches('#metaPercentual,#lucroFixo'))calcular();if(e.target.matches('#metaLote,#lucroLoteFixo'))calcularLote();});
 
 // Calculadora lateral: operações comuns, sem eval() nem bibliotecas externas.
